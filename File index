@@ -1,213 +1,164 @@
-# A/B Test Sample Size Planning - November 14, 2025
+Analysis Deliverables - File Index
+Quick Start
+All files are ready for GitHub. Here's what each file does:
+📊 Data Collection
+sql_queries.sql
+What it does: Contains all BigQuery queries to extract baseline data
+How to use:
 
-## Overview
+Open BigQuery console
+Copy relevant section (1.1, 1.2, 2.1, etc.)
+Replace PROPERTY_ID if needed
+Run query and export as CSV
+Save with specified filename (e.g., betroad_baseline.csv)
 
-This repository contains baseline data collection queries, power analysis scripts, and sample size calculations for 6 planned A/B tests across multiple brands.
+Sections:
 
-## Test Queue
+1.1-1.2: Email verification tests (Betroad, Rexbet)
+2.1-2.3: Widget tests (Betelli, Discount Casino, Jetbahis)
+3.1-3.2: Hitpot test (exploration needed first)
 
-| Site | Test | Audience | Primary Metric | Status |
-|------|------|----------|----------------|--------|
-| **Betroad** | Email verification | New customers | NRC | ✅ Complete |
-| **Rexbet** | Email verification | New customers | NRC | ✅ Complete |
-| **Betelli** | Amount widget | Logged-in users | My Account clicks | ✅ Complete |
-| **Discount Casino** | Amount widget | Logged-in users | My Account clicks | ✅ Complete |
-| **Jetbahis** | Amount widget | Logged-in users | My Account clicks | ✅ Complete |
-| **Hitpot** | Simplified registration | New users/FTD | Registration + Deposit | 🔄 Pending |
+🧮 Power Analysis Scripts
+email_verification_power_analysis.py
+What it does: Calculates sample sizes for email verification tests
+Requirements: betroad_baseline.csv, rexbet_baseline.csv
+Run: python3 email_verification_power_analysis.py
+Outputs:
 
-## Repository Structure
+Console summary with recommendations
+betroad_sample_sizes.csv
+rexbet_sample_sizes.csv
 
-```
-├── sql_queries.sql                          # All BigQuery baseline data queries
-├── email_verification_power_analysis.py     # Power analysis for registration tests
-├── widget_tests_power_analysis.py           # Power analysis for widget tests
-├── widget_tests_critique.md                 # Methodological review of past widget tests
-├── master_workflow.md                       # Project workflow and status
-└── README.md                                # This file
-```
+widget_tests_power_analysis.py
+What it does: Calculates sample sizes for all widget tests
+Requirements: betelli_baseline.csv, dd_baseline.csv, jetbahis_baseline.csv
+Run: python3 widget_tests_power_analysis.py
+Outputs:
 
-## Workflow
+Console summary with critical findings
+betelli_sample_sizes.csv
+discount_casino_sample_sizes.csv
+jetbahis_sample_sizes.csv
 
-### 1. Data Collection (BigQuery)
+📝 Documentation
+README.md
+What it is: Main project documentation
+Contains:
 
-Run queries from `sql_queries.sql` to extract 6-week baseline data:
+Test queue overview
+Workflow instructions
+Key results summary
+Methodological guidance
+Technical setup requirements
 
-**Email Verification Tests:**
-- `betroad_baseline.csv` (Query 1.1)
-- `rexbet_baseline.csv` (Query 1.2)
+master_workflow.md
+What it is: Project status and workflow tracking
+Contains:
 
-**Widget Tests:**
-- `betelli_baseline.csv` (Query 2.1)
-- `discount_casino_baseline.csv` (Query 2.2)
-- `jetbahis_baseline.csv` (Query 2.3)
+Detailed test-by-test status
+Decision points and recommendations
+Phase completion checklist
+Next immediate actions
 
-**Hitpot Test:**
-- First run exploratory query (3.1) to identify events
-- Then run baseline query (3.2) - TBD
+widget_tests_critique.md
+What it is: Methodological analysis of past widget tests
+Contains:
 
-### 2. Power Analysis (Python)
+Hypothesis formulation issues
+Past test findings review
+Why tests were declared invalid
+Statistical methodology critique
+Recommendations for future tests
 
-**Email Verification Tests:**
-```bash
+📈 Results Summary
+Email Verification Tests ✅
+SiteSample NeededTest DurationStatusBetroad3,591 per group~16 daysReady to proceedRexbet5,309 per group~15 daysReady to proceed
+Widget Tests ⚠️
+SiteSample NeededTest DurationIssuesBetelli216 per group2 daysCeiling effect + untestable secondaryDiscount Casino191 per group<1 dayCeiling effect + untestable secondaryJetbahis552 per group<1 dayCeiling effect + 0% secondary baseline
+Critical: See widget_tests_critique.md for detailed concerns
+Hitpot Test 🔄
+Status: Pending - need event exploration first
+🎯 For Stakeholders
+If you want...
+Just the numbers:
+
+Check console output after running Python scripts
+Or open the *_sample_sizes.csv files
+
+To understand methodology:
+
+Read README.md sections on "Methodological Guidance"
+Review widget_tests_critique.md for detailed reasoning
+
+To implement tests:
+
+Follow "Technical Setup Requirements" in README.md
+Use SQL queries from sql_queries.sql for pre-test verification
+
+To track project status:
+
+Check master_workflow.md for current phase
+See decision points and next actions
+
+📦 GitHub Setup
+Suggested repository structure:
+ab-test-planning-nov-2025/
+├── data/
+│   ├── betroad_baseline.csv
+│   ├── rexbet_baseline.csv
+│   ├── betelli_baseline.csv
+│   ├── dd_baseline.csv
+│   └── jetbahis_baseline.csv
+├── analysis/
+│   ├── email_verification_power_analysis.py
+│   └── widget_tests_power_analysis.py
+├── queries/
+│   └── sql_queries.sql
+├── docs/
+│   ├── widget_tests_critique.md
+│   └── master_workflow.md
+├── results/
+│   └── [sample_sizes CSVs generated by scripts]
+└── README.md
+🔧 Dependencies
+Python scripts require:
+
+pandas
+numpy
+scipy
+
+Install: pip install pandas numpy scipy
+⚡ Quick Commands
+bash# Run all analyses
 python3 email_verification_power_analysis.py
-```
-
-Requires: `betroad_baseline.csv`, `rexbet_baseline.csv`
-
-**Widget Tests:**
-```bash
 python3 widget_tests_power_analysis.py
-```
 
-Requires: `betelli_baseline.csv`, `dd_baseline.csv`, `jetbahis_baseline.csv`
+# Check what's in your data files
+head -5 betroad_baseline.csv
+wc -l *.csv
 
-### 3. Review Outputs
+# Generate summary report
+python3 email_verification_power_analysis.py > email_results.txt
+python3 widget_tests_power_analysis.py > widget_results.txt
+📋 Checklist for Test Launch
+Before launching ANY test:
 
-Sample size CSVs generated:
-- `betroad_sample_sizes.csv`
-- `rexbet_sample_sizes.csv`
-- `betelli_sample_sizes.csv`
-- `discount_casino_sample_sizes.csv`
-- `jetbahis_sample_sizes.csv`
+ Baseline data collected (6+ weeks)
+ Power analysis completed
+ Sample size adequate for MDE
+ Variant IDs documented clearly
+ Feature implementation verified in each group
+ Metrics tracking validated
+ Analysis plan pre-registered
+ Data quality monitoring set up
+ Stakeholders briefed on methodology
 
-## Key Results Summary
+🚨 Red Flags
+Stop and reconsider if:
 
-### Email Verification Tests ✅
-
-| Site | Baseline NRC | Daily Volume | Sample Needed | Duration |
-|------|--------------|--------------|---------------|----------|
-| **Betroad** | 29.78% | 465/day | 3,591 per group | ~16 days |
-| **Rexbet** | 22.17% | 727/day | 5,309 per group | ~15 days |
-
-**Recommendation:** ✅ **PROCEED** with both tests
-- Well-powered to detect business-relevant effects (±10% relative)
-- Feasible duration (~2-3 weeks)
-- Clear metrics and audience
-
-### Widget Tests ⚠️
-
-| Site | My Account Rate | SB Bet Rate | Sample Needed | Duration |
-|------|-----------------|-------------|---------------|----------|
-| **Betelli** | 91.3% | 5.7% | 216 per group | 2 days |
-| **Discount Casino** | 92.7% | 5.1% | 191 per group | <1 day |
-| **Jetbahis** | 75.7% | 0.0% | 552 per group | <1 day |
-
-**Critical Issues:**
-1. **Ceiling Effect:** 76-93% already click My Account (limited upside)
-2. **Secondary Metric Untestable:** 
-   - Jetbahis: 0% SB betting (cannot test)
-   - Others: 5% rate requires 5,000+ users per group (6+ weeks)
-3. **Past Tests:** 3 brands already tested this with consistent results
-
-**Recommendation:** ⚠️ **REVIEW REQUIRED** - See critique document
-
-### Hitpot Test 🔄
-
-Status: Pending baseline data collection
-- Need to identify registration/deposit events
-- Dual metric analysis required
-
-## Methodological Guidance
-
-### Research Question vs. Hypothesis
-
-When test documents say "hypothesis," they often mean:
-
-1. **Research Question:** "What is the effect of X on Y?"
-2. **Expected Outcome:** "We expect Z based on theory/prior tests"
-3. **Business Concern:** "We're worried about W"
-
-**None of these require directional (one-tailed) hypotheses.**
-
-### Proper Hypothesis Framework
-
-✅ **Correct Approach:**
-- **H₀:** Treatment has no effect on metric
-- **H₁:** Treatment affects metric (direction unknown)
-- Use **two-tailed tests** to detect effects in either direction
-- Investigate ANY statistically significant result
-
-❌ **Avoid:**
-- Directional predictions ("should reduce" / "should increase")
-- Dismissing opposite-direction findings as "not supported"
-- One-tailed tests unless strong prior evidence
-
-### Why This Matters
-
-**Example from past widget tests:**
-- Prediction: "Auto-showing balance should reduce My Account clicks"
-- Finding: Clicks **increased** significantly (p<0.001)
-- Reported as: "NOT SUPPORTED"
-
-**Problem:** A statistically significant opposite effect IS a finding, not a null result!
-
-**Correct interpretation:** 
-- "Significant effect found in opposite direction"
-- "Auto-showing balance increases user engagement with account"
-- "Requires investigation of mechanism and business implications"
-
-## Technical Setup Requirements
-
-Based on past test failures, ensure:
-
-1. **Clear Documentation:**
-   - Map variant IDs to names explicitly
-   - Document which group gets which experience
-   - Screenshot what each variant looks like
-
-2. **Pre-Launch Verification:**
-   - Run 24-48 hour pilot
-   - Verify correct groups get correct experiences
-   - Test metrics tracking
-   - Validate analysis code on pilot data
-
-3. **During Test:**
-   - Monitor data quality daily
-   - Check group balance
-   - Log any technical issues immediately
-   - Don't peek at results for winner picking
-
-4. **Pre-Registered Analysis Plan:**
-   - Primary metric defined upfront
-   - Success criteria documented
-   - Analysis approach locked before test
-   - Secondary metrics clearly separated
-
-## Data Quality Notes
-
-### Registration Events
-- Registration events may fire independently of form steps
-- `registration` event = success metric (not dependent on form flow)
-- This is acceptable as long as success event is reliable
-
-### User Identification
-- **Logged-in users:** Use `user_id` (not `user_pseudo_id`)
-- **New customers:** Can use `user_pseudo_id` for session tracking
-- Verify user ID availability before planning logged-in user tests
-
-### Baseline Variability
-- High daily variability (CV > 30%) may indicate:
-  - Insufficient sample for daily measurements
-  - External factors affecting conversion
-  - Data quality issues
-- Consider longer test durations when variability is high
-
-## Critical Reminders
-
-1. **Two-tailed tests** are scientifically appropriate for most A/B tests
-2. **Significant results** in unexpected directions are findings, not failures
-3. **Past test results** should inform future test planning
-4. **Technical setup** is as important as statistical methodology
-5. **Ceiling effects** (90%+ baseline) limit upside potential
-
-## Contact & Questions
-
-For questions about:
-- **Methodology:** See `widget_tests_critique.md` for detailed reasoning
-- **Workflow:** See `master_workflow.md` for project status
-- **Past tests:** Review past analysis notebooks and critique documents
-
----
-
-**Last Updated:** November 14, 2025  
-**Analyst:** Ashkan (Product Optimization Team)
+Baseline metric >90% (ceiling effect)
+Baseline metric <5% (floor effect, large samples needed)
+High daily variability (CV >50%)
+Test duration <7 days (weekly patterns)
+Past identical tests exist with clear results
+Technical setup issues from past tests unresolved
